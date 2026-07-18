@@ -1,0 +1,114 @@
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# .NET / WPF
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.pdb
+*.exe
+*.baml
+*.g.cs
+*.g.resources
+*.runtimeconfig.json
+*.deps.json
+*.assets.cache
+*.AssemblyInfo.cs
+*.AssemblyInfoInputs.cache
+*.FileListAbsolute.txt
+*.Up2Date
+*.GeneratedMSBuildEditorConfig.editorconfig
+*.GlobalUsings.g.cs
+apphost.exe
+
+# NuGet
+packages/
+*.nupkg
+project.assets.json
+project.nuget.cache
+
+# Build artifacts
+/build/
+*.app
+*.zip
+*.msi
+*.exe.config
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.code-workspace
+
+# macOS (legacy - original project)
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Xcode (legacy - can remove)
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.xcuserstate
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+.swiftpm/
+
+# Temporary files
+/tmp/
+*.tmp
+*.temp
+*.bak
+*.log
+
+# User data / Privacy - DO NOT COMMIT
+%APPDATA%/Verve/
+%APPDATA%/Dorso/
+*.settings.json
+*.local
+*.db
+*.sqlite
+*.csv
+*.txt
+
+# Runtime files
+posturr-command
+posturr-capture.jpg
+posturr-pose-data.txt
+posturr-response
+
+# Icon generation
+Posturr.iconset/
+AppIcon.iconset/
+
+# Release artifacts
+build-appstore/
+
+# Claude Code
+.claude/
+
+# Node.js (if any)
+node_modules/
+dist/
+.env
+.env.*
+
+# Testing
+TestResults/
+coverage/

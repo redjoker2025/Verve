@@ -1,0 +1,217 @@
+<Window x:Class="Dorso.UI.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to Dorso"
+        Width="650"
+        Height="550"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#FFFFFF">
+    
+    <Grid Margin="40">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,30">
+            <TextBlock Text="🧘" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+            <TextBlock Text="Welcome to Dorso" 
+                       FontSize="28" 
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Foreground="#333333"/>
+            <TextBlock Text="Your posture monitoring companion"
+                       FontSize="16"
+                       HorizontalAlignment="Center"
+                       Foreground="#666666"
+                       Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <!-- Content Area -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- What is Dorso -->
+                <Border Background="#F8F9FA" CornerRadius="10" Padding="25" Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="What is Dorso?" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold"
+                                   Foreground="#2C3E50"
+                                   Margin="0,0,0,12"/>
+                        <TextBlock TextWrapping="Wrap" 
+                                   Foreground="#555555"
+                                   LineHeight="22">
+                            <Run Text="Dorso monitors your sitting posture using your webcam and provides gentle reminders when you slouch. It helps you:"/>
+                            <LineBreak/><LineBreak/>
+                            <Run Text="•  Maintain better posture throughout the day"/>
+                            <LineBreak/>
+                            <Run Text="•  Reduce back and neck strain"/>
+                            <LineBreak/>
+                            <Run Text="•  Build healthy sitting habits"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- How it Works -->
+                <Border Background="#E8F5E9" CornerRadius="10" Padding="25" Margin="0,0,0,20">
+                    <StackPanel>
+                        <TextBlock Text="How It Works" 
+                                   FontSize="18" 
+                                   FontWeight="SemiBold"
+                                   Foreground="#2E7D32"
+                                   Margin="0,0,0,15"/>
+                        
+                        <StackPanel Margin="10,0,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Background="#4CAF50" 
+                                        CornerRadius="15" 
+                                        Width="30" 
+                                        Height="30"
+                                        Margin="0,0,12,0">
+                                    <TextBlock Text="1" 
+                                               Foreground="White" 
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Foreground="#333333">
+                                    <Run Text="Camera monitors your position" FontWeight="SemiBold"/>
+                                    <LineBreak/>
+                                    <Run Text="Uses your webcam to detect head/shoulder position" FontSize="12" Foreground="#666666"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Background="#4CAF50" 
+                                        CornerRadius="15" 
+                                        Width="30" 
+                                        Height="30"
+                                        Margin="0,0,12,0">
+                                    <TextBlock Text="2" 
+                                               Foreground="White" 
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Foreground="#333333">
+                                    <Run Text="Calibration learns your posture" FontWeight="SemiBold"/>
+                                    <LineBreak/>
+                                    <Run Text="You'll show Dorso what good &amp; bad posture looks like for you" FontSize="12" Foreground="#666666"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Background="#4CAF50" 
+                                        CornerRadius="15" 
+                                        Width="30" 
+                                        Height="30"
+                                        Margin="0,0,12,0">
+                                    <TextBlock Text="3" 
+                                               Foreground="White" 
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Foreground="#333333">
+                                    <Run Text="Gentle reminders when needed" FontWeight="SemiBold"/>
+                                    <LineBreak/>
+                                    <Run Text="Screen blur or color overlay when slouching is detected" FontSize="12" Foreground="#666666"/>
+                                </TextBlock>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="#4CAF50" 
+                                        CornerRadius="15" 
+                                        Width="30" 
+                                        Height="30"
+                                        Margin="0,0,12,0">
+                                    <TextBlock Text="4" 
+                                               Foreground="White" 
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock VerticalAlignment="Center" Foreground="#333333">
+                                    <Run Text="Track progress over time" FontWeight="SemiBold"/>
+                                    <LineBreak/>
+                                    <Run Text="View analytics to see your improvement" FontSize="12" Foreground="#666666"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Privacy Notice -->
+                <Border Background="#FFF3E0" CornerRadius="10" Padding="20" Margin="0,0,0,20">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="🔒" FontSize="24" Margin="0,0,12,0" VerticalAlignment="Top"/>
+                        <TextBlock TextWrapping="Wrap" Foreground="#E65100">
+                            <Run Text="Privacy First" FontWeight="SemiBold"/>
+                            <LineBreak/>
+                            <Run Text="All processing happens locally on your computer. Camera data is never stored or transmitted. Your privacy is protected." FontSize="13"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Requirements -->
+                <Border Background="#E3F2FD" CornerRadius="10" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Requirements" 
+                                   FontSize="16" 
+                                   FontWeight="SemiBold"
+                                   Foreground="#1565C0"
+                                   Margin="0,0,0,10"/>
+                        <TextBlock Foreground="#333333">
+                            <Run Text="✓  Windows 10 or later"/>
+                            <LineBreak/>
+                            <Run Text="✓  Webcam (built-in or external)"/>
+                            <LineBreak/>
+                            <Run Text="✓  Monitor resolution of at least 1280x720"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Action Buttons -->
+        <StackPanel Grid.Row="2" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Right"
+                    Margin="0,25,0,0">
+            <Button Content="Get Started →" 
+                    Click="Start_Click"
+                    Padding="30,12"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Background="#4CAF50"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Cursor="Hand">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="6"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                          VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#45A049"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+    </Grid>
+</Window>

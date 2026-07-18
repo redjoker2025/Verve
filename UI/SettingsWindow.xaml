@@ -1,0 +1,160 @@
+<Window x:Class="Dorso.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dorso Settings"
+        Width="600"
+        Height="700"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanMinimize"
+        Background="#F5F5F5">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" 
+                   Text="Settings" 
+                   FontSize="24" 
+                   FontWeight="Bold" 
+                   Margin="0,0,0,20"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- General Section -->
+                <GroupBox Header="General" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
+                        <CheckBox x:Name="EnableCheckbox" 
+                                  Content="Enable posture monitoring" 
+                                  IsChecked="True"
+                                  Margin="0,5"/>
+                        <CheckBox x:Name="ShowInTaskbarCheckbox"
+                                  Content="Show in taskbar"
+                                  IsChecked="False"
+                                  Margin="0,5"/>
+                        <CheckBox x:Name="BlurWhenAwayCheckbox"
+                                  Content="Blur screen when away from desk"
+                                  IsChecked="False"
+                                  Margin="0,5"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Detection Section -->
+                <GroupBox Header="Detection" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Tracking Source:" Margin="0,5"/>
+                        <ComboBox x:Name="SourceComboBox" Margin="0,5">
+                            <ComboBoxItem Content="Camera" IsSelected="True"/>
+                            <ComboBoxItem Content="AirPods (Not available on Windows)"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Detection Mode:" Margin="0,10,0,5"/>
+                        <ComboBox x:Name="DetectionModeComboBox" Margin="0,5">
+                            <ComboBoxItem Content="Balanced (Recommended)" IsSelected="True"/>
+                            <ComboBoxItem Content="Power Saving"/>
+                            <ComboBoxItem Content="High Performance"/>
+                        </ComboBox>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Sensitivity Section -->
+                <GroupBox Header="Sensitivity" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Intensity:" Margin="0,5"/>
+                        <Slider x:Name="IntensitySlider" 
+                                 Minimum="0.1" 
+                                 Maximum="2.0" 
+                                 Value="1.0"
+                                 TickFrequency="0.1"
+                                 IsSnapToTickEnabled="True"
+                                 Margin="0,5"/>
+                        <TextBlock x:Name="IntensityValueText" Text="1.0" HorizontalAlignment="Right"/>
+
+                        <TextBlock Text="Dead Zone:" Margin="0,10,0,5"/>
+                        <Slider x:Name="DeadZoneSlider"
+                                 Minimum="0.01"
+                                 Maximum="0.2"
+                                 Value="0.03"
+                                 TickFrequency="0.01"
+                                 IsSnapToTickEnabled="True"
+                                 Margin="0,5"/>
+                        <TextBlock x:Name="DeadZoneValueText" Text="0.03" HorizontalAlignment="Right"/>
+
+                        <TextBlock Text="Warning Onset Delay (seconds):" Margin="0,10,0,5"/>
+                        <Slider x:Name="WarningDelaySlider"
+                                 Minimum="0"
+                                 Maximum="10"
+                                 Value="0"
+                                 TickFrequency="0.5"
+                                 IsSnapToTickEnabled="True"
+                                 Margin="0,5"/>
+                        <TextBlock x:Name="WarningDelayValueText" Text="0s" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Warning Style Section -->
+                <GroupBox Header="Warning Style" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Warning Mode:" Margin="0,5"/>
+                        <ComboBox x:Name="WarningModeComboBox" Margin="0,5">
+                            <ComboBoxItem Content="Blur Screen" IsSelected="True"/>
+                            <ComboBoxItem Content="Color Overlay"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Warning Color:" Margin="0,10,0,5"/>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="RedColorRadio" 
+                                         Content="Red" 
+                                         GroupName="ColorGroup"
+                                         IsChecked="True"
+                                         Margin="0,0,10,0"/>
+                            <RadioButton x:Name="OrangeColorRadio" 
+                                         Content="Orange" 
+                                         GroupName="ColorGroup"
+                                         Margin="0,0,10,0"/>
+                            <RadioButton x:Name="BlueColorRadio" 
+                                         Content="Blue" 
+                                         GroupName="ColorGroup"/>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Hotkey Section -->
+                <GroupBox Header="Global Shortcut" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
+                        <CheckBox x:Name="EnableHotkeyCheckbox"
+                                  Content="Enable global keyboard shortcut"
+                                  IsChecked="True"
+                                  Margin="0,5"/>
+                        
+                        <TextBlock Text="Shortcut:" Margin="0,5"/>
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox x:Name="CtrlCheckbox" Content="Ctrl" IsChecked="True" Margin="0,0,5,0"/>
+                            <CheckBox x:Name="ShiftCheckbox" Content="Shift" IsChecked="True" Margin="0,0,5,0"/>
+                            <CheckBox x:Name="AltCheckbox" Content="Alt" Margin="0,0,5,0"/>
+                            <TextBox x:Name="KeyTextbox" Text="D" Width="30" Margin="5,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Camera Section -->
+                <GroupBox Header="Camera" Margin="0,0,0,15">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Select Camera:" Margin="0,5"/>
+                        <ComboBox x:Name="CameraComboBox" Margin="0,5"/>
+                        <Button Content="Refresh Cameras" Click="RefreshCameras_Click" Margin="0,5" Padding="10,5"/>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Save" Click="Save_Click" Padding="20,8" Margin="0,0,10,0"/>
+            <Button Content="Cancel" Click="Cancel_Click" Padding="20,8"/>
+        </StackPanel>
+    </Grid>
+</Window>

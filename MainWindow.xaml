@@ -1,0 +1,12 @@
+<Window x:Class="Dorso.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dorso"
+        Width="0"
+        Height="0"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ShowInTaskbar="False"
+        Visibility="Hidden"
+        Loaded="Window_Loaded">
+</Window>
