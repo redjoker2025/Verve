@@ -103,11 +103,18 @@ namespace Dorso.UI
         {
             try
             {
+                // 先加载当前设置，保留校准数据等字段
+                var existingSettings = _settingsManager.LoadSettings();
+
                 var settings = new AppSettings
                 {
                     IsEnabled = EnableCheckbox.IsChecked == true,
+                    IsCalibrated = existingSettings.IsCalibrated,
+                    CameraCalibration = existingSettings.CameraCalibration,
                     ShowInTaskbar = ShowInTaskbarCheckbox.IsChecked == true,
                     BlurWhenAway = BlurWhenAwayCheckbox.IsChecked == true,
+                    PreferredSource = existingSettings.PreferredSource,
+                    TrackingMode = existingSettings.TrackingMode,
                     ActiveProfile = new SettingsProfile
                     {
                         Name = "Custom",
@@ -118,7 +125,11 @@ namespace Dorso.UI
                         DetectionMode = GetSelectedDetectionMode(),
                         WarningColor = GetSelectedColor()
                     },
-                    ToggleShortcut = KeyboardShortcut.DefaultShortcut
+                    ToggleShortcut = new KeyboardShortcut
+                    {
+                        Modifiers = GetSelectedModifiers(),
+                        Key = GetSelectedKey()
+                    }
                 };
 
                 _settingsManager.SaveSettings(settings);
@@ -179,6 +190,32 @@ namespace Dorso.UI
             }
 
             return new Dorso.Core.Color { R = 255, G = 0, B = 0 };
+        }
+
+        private ModifierKeys GetSelectedModifiers()
+        {
+            var modifiers = ModifierKeys.None;
+            if (CtrlCheckbox.IsChecked == true) modifiers |= ModifierKeys.Control;
+            if (ShiftCheckbox.IsChecked == true) modifiers |= ModifierKeys.Shift;
+            if (AltCheckbox.IsChecked == true) modifiers |= ModifierKeys.Alt;
+            return modifiers;
+        }
+
+        private Key GetSelectedKey()
+        {
+            if (!string.IsNullOrEmpty(KeyTextbox.Text) && KeyTextbox.Text.Length == 1)
+            {
+                var keyChar = char.ToUpper(KeyTextbox.Text[0]);
+                try
+                {
+                    return (Key)Enum.Parse(typeof(Key), keyChar.ToString());
+                }
+                catch
+                {
+                    // 解析失败使用默认值
+                }
+            }
+            return Key.D;
         }
     }
 }

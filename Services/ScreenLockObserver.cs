@@ -1,28 +1,16 @@
 using System;
-using System.Runtime.InteropServices;
-using System.Windows.Threading;
+using Microsoft.Win32;
 using Microsoft.Extensions.Logging;
 
 namespace Dorso.Services
 {
     public class ScreenLockObserver : IDisposable
     {
-        private DispatcherTimer? _checkTimer;
         private bool _isObserving = false;
         private bool _wasLocked = false;
 
         public event EventHandler? ScreenLocked;
         public event EventHandler? ScreenUnlocked;
-
-        [DllImport("user32.dll")]
-        private static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct LASTINPUTINFO
-        {
-            public uint cbSize;
-            public uint dwTime;
-        }
 
         public ScreenLockObserver()
         {
@@ -35,14 +23,11 @@ namespace Dorso.Services
             if (_isObserving) return;
 
             _isObserving = true;
-            _wasLocked = IsSessionLocked();
 
-            _checkTimer = new DispatcherTimer();
-            _checkTimer.Interval = TimeSpan.FromSeconds(1);
-            _checkTimer.Tick += CheckTimer_Tick;
-            _checkTimer.Start();
+            // 挂接系统会话切换事件，精确检测锁屏/解锁
+            SystemEvents.SessionSwitch += OnSessionSwitch;
 
-            Logger.LogInformation("Screen lock observer started");
+            Logger.LogInformation("Screen lock observer started (SystemEvents.SessionSwitch)");
         }
 
         public void StopObserving()
@@ -50,54 +35,40 @@ namespace Dorso.Services
             if (!_isObserving) return;
 
             _isObserving = false;
-            _checkTimer?.Stop();
-            _checkTimer = null;
+            SystemEvents.SessionSwitch -= OnSessionSwitch;
 
             Logger.LogInformation("Screen lock observer stopped");
         }
 
-        private void CheckTimer_Tick(object? sender, EventArgs e)
-        {
-            var isLocked = IsSessionLocked();
-
-            if (isLocked && !_wasLocked)
-            {
-                Logger.LogDebug("Screen locked detected");
-                ScreenLocked?.Invoke(this, EventArgs.Empty);
-            }
-            else if (!isLocked && _wasLocked)
-            {
-                Logger.LogDebug("Screen unlocked detected");
-                ScreenUnlocked?.Invoke(this, EventArgs.Empty);
-            }
-
-            _wasLocked = isLocked;
-        }
-
-        private bool IsSessionLocked()
+        private void OnSessionSwitch(object sender, SessionSwitchEventArgs e)
         {
             try
             {
-                // Check if screen saver is running or session is locked
-                var info = new LASTINPUTINFO();
-                info.cbSize = (uint)Marshal.SizeOf(info);
-
-                if (GetLastInputInfo(ref info))
+                switch (e.Reason)
                 {
-                    var idleTime = Environment.TickCount - info.dwTime;
-                    var idleMinutes = TimeSpan.FromMilliseconds(idleTime).TotalMinutes;
+                    case SessionSwitchReason.SessionLock:
+                        if (!_wasLocked)
+                        {
+                            _wasLocked = true;
+                            Logger.LogDebug("Screen locked detected via SessionSwitch");
+                            ScreenLocked?.Invoke(this, EventArgs.Empty);
+                        }
+                        break;
 
-                    // Consider screen "locked" after 5 minutes of inactivity
-                    // This is a simplified check - real implementation could use WTS API
-                    return idleMinutes > 5;
+                    case SessionSwitchReason.SessionUnlock:
+                        if (_wasLocked)
+                        {
+                            _wasLocked = false;
+                            Logger.LogDebug("Screen unlocked detected via SessionSwitch");
+                            ScreenUnlocked?.Invoke(this, EventArgs.Empty);
+                        }
+                        break;
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Error checking screen lock status");
+                Logger.LogError(ex, "Error handling session switch event");
             }
-
-            return false;
         }
 
         public void Dispose()

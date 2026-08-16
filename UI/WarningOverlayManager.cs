@@ -58,11 +58,6 @@ namespace Dorso.UI
         {
         }
 
-        public WarningOverlayManager(Window ownerWindow)
-        {
-            // 兼容旧调用方式
-        }
-
         private ILogger Logger => App.Logger ?? throw new InvalidOperationException("App.Logger not initialized");
 
         public void Show(double intensity)

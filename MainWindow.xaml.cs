@@ -57,7 +57,7 @@ namespace Dorso
             _menuBarManager = new MenuBarManager(this);
             _hotkeyManager = new HotkeyManager();
             _blurOverlayManager = new BlurOverlayManager(this);
-            _warningOverlayManager = new WarningOverlayManager(this);
+            _warningOverlayManager = new WarningOverlayManager();
             _displayMonitor = new DisplayMonitor();
             _screenLockObserver = new ScreenLockObserver();
         }
@@ -150,17 +150,13 @@ namespace Dorso
 
                 ConfigureHotkey();
 
-                if (_isCalibrated && _cameraCalibration != null)
+                // 始终显示引导窗口，让用户每次启动都可以选择重新校准
+                // 即使有保存的校准数据，也显示引导窗口
+                Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    StartCameraMonitoring();
-                    _logger.LogInformation("Camera monitoring started (already calibrated)");
-                }
-                else
-                {
-                    // 直接显示引导窗口（不依赖 Loaded 事件，因为主窗口是隐藏的）
                     ShowOnboarding();
-                    _logger.LogInformation("Onboarding window shown");
-                }
+                }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                _logger.LogInformation("Onboarding window scheduled (always show on startup)");
             }
             catch (Exception ex)
             {
@@ -373,8 +369,9 @@ namespace Dorso
                 _logger.LogInformation("Showing onboarding window...");
 
                 var onboardingWindow = new OnboardingWindow();
-                onboardingWindow.Owner = this;
-                onboardingWindow.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                // 不设置 Owner，因为 MainWindow 此时还未显示（隐藏状态）
+                // 设置 Owner 为隐藏窗口会导致对话框无法正常弹出
+                onboardingWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
                 // 先注册 OnComplete 事件，确保事件触发时能立即开始校准
                 onboardingWindow.OnComplete += () =>
@@ -463,7 +460,7 @@ namespace Dorso
                 _postureEngine.UpdateParameters(
                     0.8,    // 强度 0.8（让红屏清晰可见）
                     0.15,   // 死区 0.15（5倍宽容度，避免误触发）
-                    3.0     // 警告延迟 3 秒（持续弯腰才提醒）
+                    0       // 延迟参数已废弃，改为即时触发 + 最低持续显示时间
                 );
 
                 _warningOverlayManager?.SetWarningColor(

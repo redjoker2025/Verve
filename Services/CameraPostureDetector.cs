@@ -17,8 +17,6 @@ namespace Dorso.Services
         private CancellationTokenSource? _cancellationTokenSource;
         private bool _isRunning = false;
         private CameraCalibrationData? _calibrationData;
-        private double _intensity = 1.0;
-        private double _deadZone = 0.03;
         private int _frameRate = 15;
         private readonly object _lockObject = new object();
 
@@ -206,13 +204,11 @@ namespace Dorso.Services
                     return PostureReading.Away();
                 }
 
-                var isSlouching = EvaluatePosture(smoothedY);
-
                 return new PostureReading
                 {
                     Timestamp = DateTime.UtcNow,
                     NormalizedY = smoothedY,
-                    IsSlouching = isSlouching,
+                    IsSlouching = false, // 姿势判断由 PostureEngine 统一处理，此处不重复计算
                     Confidence = poseEstimation.Value.Confidence
                 };
             }
@@ -324,27 +320,6 @@ namespace Dorso.Services
         {
             // 如果归一化Y坐标超出合理范围，认为用户离开
             return normalizedY < 0.05 || normalizedY > 0.95;
-        }
-
-        private bool EvaluatePosture(double normalizedY)
-        {
-            if (_calibrationData == null || !_calibrationData.IsValid) return false;
-
-            var range = _calibrationData.PostureRange;
-            var deadZone = _deadZone * range;
-
-            var goodPostureY = _calibrationData.GoodPostureY;
-
-            var lowerBound = goodPostureY - deadZone;
-            var upperBound = goodPostureY + deadZone;
-
-            return normalizedY < lowerBound || normalizedY > upperBound;
-        }
-
-        public void UpdateParameters(double intensity, double deadZone)
-        {
-            _intensity = intensity;
-            _deadZone = deadZone;
         }
 
         public List<string> GetAvailableCameras()

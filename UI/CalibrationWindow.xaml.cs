@@ -26,6 +26,8 @@ namespace Dorso.UI
         private bool _isCapturing = false;
         private int _currentStepSampleCount = 0;
         private const int RequiredSamplesPerStep = 3;
+        private int _noFaceConsecutiveCount = 0;
+        private const int NoFaceTimeout = 60; // 连续 60 次（约30秒）未检测到人脸则给出提示
 
         // 摄像头相关
         private VideoCapture? _capture;
@@ -283,6 +285,7 @@ namespace Dorso.UI
             if (_isCapturing) return;
 
             _isCapturing = true;
+            _noFaceConsecutiveCount = 0;
 
             if (_currentStep == 1)
             {
@@ -329,6 +332,7 @@ namespace Dorso.UI
                 if (normalizedY == null)
                 {
                     // 没检测到人脸，等下一帧
+                    _noFaceConsecutiveCount++;
                     var stepTips = new[]
                     {
                         "",
@@ -337,8 +341,19 @@ namespace Dorso.UI
                         "⚠️ 未检测到人脸，请确保面部在画面中并保持自然坐姿"
                     };
                     StatusMessage.Text = stepTips[_currentStep];
+
+                    // 超过超时次数，提示用户可跳过或调整
+                    if (_noFaceConsecutiveCount >= NoFaceTimeout)
+                    {
+                        StatusMessage.Text = "⚠️ 长时间未检测到人脸，请检查摄像头是否正常，或点击'下一步'跳过此步骤（不推荐）";
+                        StopSampling();
+                        NextButton.IsEnabled = true;
+                        CalibrationGuideCanvas.Visibility = Visibility.Hidden;
+                    }
                     return;
                 }
+
+                _noFaceConsecutiveCount = 0;
 
                 var isGoodPosture = _currentStep == 1 || _currentStep == 3;
 
@@ -486,11 +501,11 @@ namespace Dorso.UI
         {
             try
             {
-                if (_samples.Count < RequiredSamplesPerStep * 2)
+                if (_samples.Count < RequiredSamplesPerStep * TotalSteps)
                 {
                     MessageBox.Show(
                         this,
-                        "采集到的校准数据不足。请重试。",
+                        $"采集到的校准数据不足，仅采集了 {_samples.Count} 个样本（需要 {RequiredSamplesPerStep * TotalSteps} 个）。\n\n点击'下一步'跳过步骤会导致数据不足，请完整完成所有步骤后重试。",
                         "校准失败",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning

@@ -1,24 +1,34 @@
 @echo off
 chcp 65001 >nul 2>&1
+title Verve - Posture Monitor
 echo ============================================
-echo   Dorso - Posture Monitor for Windows
+echo   Verve - Smart Posture Monitor
 echo ============================================
 echo.
-echo Starting application...
-echo Current directory: %cd%
+echo Starting Verve...
 echo.
 
 cd /d "%~dp0"
 
-:: 显示详细的错误信息
-dotnet run --project Dorso.csproj 2>&1
+:: 检查是否已构建
+if not exist "bin\Debug\net8.0-windows10.0.19041.0\Dorso.exe" (
+    echo Building project first...
+    dotnet build Dorso.csproj --configuration Debug
+    if errorlevel 1 (
+        echo.
+        echo ERROR: Build failed!
+        pause
+        exit /b 1
+    )
+    echo Build successful!
+    echo.
+)
 
+:: 启动应用（独立进程，控制台关闭不影响应用运行）
+start "" "bin\Debug\net8.0-windows10.0.19041.0\Dorso.exe"
+
+echo Verve has been started.
+echo Check system tray for the Verve icon.
 echo.
-echo ============================================
-echo   Application exited with code: %ERRORLEVEL%
-echo.
-echo If you see errors above, please copy them
-echo and send for troubleshooting.
-echo ============================================
-echo.
-pause
+echo Press any key to close this console window...
+pause >nul

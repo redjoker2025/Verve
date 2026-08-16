@@ -5,24 +5,26 @@ namespace Dorso.Services
 {
     public class PostureEngine
     {
-        // 默认参数已调整：增大死区、降低强度、增加警告延迟
-        private double _intensity = 0.8;          // 从 0.5 提到 0.8（让红屏更明显）
-        private double _deadZone = 0.15;          // 从 0.03 增到 0.15（5倍宽容度）
-        private double _warningOnsetDelay = 3.0;  // 从 0 增到 3 秒（持续弯腰3秒才提醒）
-        private DateTime? _slouchStartTime;
+        private double _intensity = 0.8;
+        private double _deadZone = 0.15;
         private bool _isScreenLocked = false;
+
+        // 最低警告持续显示时间（毫秒），防止红光闪烁
+        private const int MinWarningDisplayMs = 500;
+        private DateTime? _lastWarningEndTime;
 
         public void UpdateParameters(double intensity, double deadZone, double warningOnsetDelay)
         {
             _intensity = Math.Max(0.1, Math.Min(1.0, intensity));
             _deadZone = Math.Max(0.05, Math.Min(0.5, deadZone));
-            _warningOnsetDelay = Math.Max(0, Math.Min(10.0, warningOnsetDelay));
+            // warningOnsetDelay 参数保留但不使用，改为即时触发
         }
 
         public PostureEngineResult ProcessReading(PostureReading reading, CameraCalibrationData calibration)
         {
             if (reading.IsAway)
             {
+                _lastWarningEndTime = null;
                 return new PostureEngineResult
                 {
                     IsAway = true,
@@ -34,6 +36,7 @@ namespace Dorso.Services
 
             if (_isScreenLocked)
             {
+                _lastWarningEndTime = null;
                 return new PostureEngineResult
                 {
                     IsAway = false,
@@ -47,35 +50,41 @@ namespace Dorso.Services
 
             if (isSlouching)
             {
-                if (_slouchStartTime == null)
-                {
-                    _slouchStartTime = reading.Timestamp;
-                }
-
-                var slouchDuration = (reading.Timestamp - _slouchStartTime.Value).TotalSeconds;
-
-                if (slouchDuration < _warningOnsetDelay)
-                {
-                    // 持续时间未达到警告延迟，不触发警告
-                    isSlouching = false;
-                }
+                // 即时触发警告，不等待延迟
+                _lastWarningEndTime = null;
 
                 var intensity = CalculateIntensity(reading.NormalizedY, calibration);
-
-                // 提高最大强度上限到 0.85，让红屏更明显但仍能看见屏幕
                 var finalIntensity = Math.Min(0.85, intensity * _intensity);
 
                 return new PostureEngineResult
                 {
                     IsAway = false,
-                    IsSlouching = isSlouching,
+                    IsSlouching = true,
                     Intensity = finalIntensity,
                     Confidence = reading.Confidence
                 };
             }
             else
             {
-                _slouchStartTime = null;
+                // 检查是否刚结束警告，如果是则保持警告一小段时间防止闪烁
+                if (_lastWarningEndTime != null)
+                {
+                    var elapsed = (DateTime.UtcNow - _lastWarningEndTime.Value).TotalMilliseconds;
+                    if (elapsed < MinWarningDisplayMs)
+                    {
+                        // 仍处于最低显示时间内，继续显示警告（逐渐减弱）
+                        var remaining = 1.0 - (elapsed / MinWarningDisplayMs);
+                        return new PostureEngineResult
+                        {
+                            IsAway = false,
+                            IsSlouching = true,
+                            Intensity = 0.15 * remaining, // 淡出效果
+                            Confidence = reading.Confidence
+                        };
+                    }
+                }
+
+                _lastWarningEndTime = DateTime.UtcNow;
 
                 return new PostureEngineResult
                 {
@@ -123,7 +132,7 @@ namespace Dorso.Services
         public void HandleScreenLocked()
         {
             _isScreenLocked = true;
-            _slouchStartTime = null;
+            _lastWarningEndTime = null;
         }
 
         public void HandleScreenUnlocked()

@@ -1,197 +1,130 @@
 # Verve
 
-> **保持活力，保持姿态** — Verve 是一款智能姿势监测应用，帮助你养成良好的坐姿习惯。
+用摄像头看着你坐姿的小工具。坐姿不对了会在屏幕上给点颜色看看。
 
-Verve 是基于 macOS 版 Dorso 项目移植的 Windows 版本，使用 WPF + .NET 8.0 开发，通过摄像头实时监测你的坐姿，当检测到弯腰驼背时，会在屏幕上显示温和的红色警告提示。
+---
 
-## ✨ 功能特性
+## 这东西是干嘛的
 
-### 🎯 核心功能
+Verve 会通过你的电脑摄像头捕捉你的头部位置，判断你是不是在弯腰驼背。如果检测到你坐姿不对，屏幕上会出现一层红色光晕提醒你坐直。所有的处理都在你本地电脑上完成，不会有任何视频数据传到网上。
 
-- **实时姿势监测**：通过电脑摄像头实时分析你的头部位置，判断坐姿是否正确
-- **智能校准**：三步校准流程，让 Verve 学习你的个人姿势特征
-- **渐进式警告**：检测到弯腰时显示温和的红色渐变光晕，不会遮挡屏幕内容
-- **点击穿透**：警告覆盖层支持鼠标穿透，不影响正常使用电脑
-- **最强置顶**：警告覆盖层始终显示在所有窗口之上
+## 怎么用
 
-### 🖥️ 系统集成
+### 直接运行
 
-- **系统托盘图标**：应用在后台运行，通过托盘图标访问所有功能
-- **全局快捷键**：`Ctrl + Shift + D` 快速切换启用/禁用状态
-- **多显示器支持**：自动适配主显示器
-- **屏幕锁定检测**：屏幕锁定时自动暂停监测，解锁后恢复
+项目里带了一个 `run.bat`，双击它就行：
 
-### 📊 数据管理
-
-- **设置持久化**：所有配置自动保存到本地
-- **个性化配置**：可调整检测灵敏度、警告强度等参数
-- **数据隐私**：所有处理在本地完成，摄像头数据不会上传或存储
-
-## 📋 系统要求
-
-| 项目       | 最低要求                           | 推荐配置                   |
-| -------- | ------------------------------ | ---------------------- |
-| **操作系统** | Windows 10 19041+ / Windows 11 | Windows 11             |
-| **.NET** | .NET 8.0 SDK / Runtime         | .NET 8.0 SDK           |
-| **摄像头**  | 720p 及以上                       | 1080p 及以上              |
-| **显示器**  | 1280x720 及以上                   | 1920x1080 及以上          |
-| **CPU**  | Intel i3 / AMD Ryzen 3         | Intel i5 / AMD Ryzen 5 |
-
-## 🚀 快速开始
-
-### 安装方式
-
-#### 方式一：从源码构建
-
-```bash
-# 克隆仓库
-git clone https://github.com/redjoker2025/Verve.git
-cd Verve
-
-# 安装依赖
-dotnet restore
-
-# 构建项目
-dotnet build --configuration Release
-
-# 运行项目
-dotnet run --project Verve.csproj
 ```
-
-#### 方式二：直接运行
-
-```bash
-# 使用提供的批处理文件
 .\run.bat
 ```
 
+它会自动检查项目有没有编译过，没有的话先编译再启动。启动后你会在系统托盘里看到一个小图标。
+
 ### 首次使用
 
-1. **启动应用**：运行后会在系统托盘显示图标
-2. **欢迎界面**：首次启动会显示欢迎窗口
-3. **开始校准**：点击 "Get Started →" 进入校准流程
-4. **三步校准**：
-   - 第1步：坐直，保持良好姿势（约1.5秒）
-   - 第2步：故意向前弯腰（约1.5秒）
-   - 第3步：回到自然坐姿（约1.5秒）
-5. **完成校准**：点击 "完成校准"，监测自动开始
+第一次打开会弹出一个欢迎窗口，点 "Get Started" 进入校准流程。校准分三步：
 
-## 📁 项目结构
+1. **坐直** — 保持你觉得舒服的端正坐姿，系统会自动采集几个样本
+2. **弯腰** — 像平时累了那样往前趴一下，让系统知道你驼背是什么样子
+3. **自然坐姿** — 回到你平时工作的自然姿势
 
-```
-Verve/
-├── Verve.csproj                # .NET 8.0 WPF 项目配置
-├── App.xaml / App.xaml.cs      # 应用入口点
-├── MainWindow.xaml / .cs       # 主窗口协调器
-│
-├── Core/
-│   └── Models.cs               # 数据模型和枚举定义
-│
-├── Services/                   # 业务逻辑层
-│   ├── CameraPostureDetector.cs    # OpenCV 摄像头捕获与姿势检测
-│   ├── PostureEngine.cs            # 姿势分析引擎（灵敏度、延迟控制）
-│   ├── SettingsManager.cs          # JSON 配置持久化（Newtonsoft.Json）
-│   ├── HotkeyManager.cs            # Win32 全局热键注册
-│   ├── ScreenLockObserver.cs       # 屏幕锁定状态监测
-│   └── DisplayMonitor.cs           # 多显示器支持
-│
-├── UI/                         # 用户界面层
-│   ├── MenuBarManager.cs           # 系统托盘图标和右键菜单
-│   ├── BlurOverlayManager.cs       # DWM 模糊覆盖层（离开座位时）
-│   ├── WarningOverlayManager.cs    # 红色渐变警告覆盖层（弯腰时）
-│   ├── SettingsWindow.xaml/.cs     # 设置窗口
-│   ├── CalibrationWindow.xaml/.cs  # 校准向导窗口
-│   ├── OnboardingWindow.xaml/.cs   # 欢迎引导窗口
-│   └── AnalyticsWindow.xaml/.cs    # 数据分析窗口
-│
-├── Assets/                     # 资源文件
-│   └── haarcascade_frontalface_alt2.xml  # OpenCV 人脸检测模型
-│
-├── LICENSE                     # MIT 许可证
-├── .gitignore                  # Git 忽略规则
-├── run.bat                     # 快速运行批处理
-├── run-debug.bat               # 调试模式运行
-└── README.md                   # 项目说明文档
-```
+每步大概几秒钟，会自动采集完进入下一步。全部完成后监测就自动开始了。
 
-## ⚙️ 配置说明
+### 日常工作
 
-### 设置文件位置
+检测到弯腰时屏幕边缘会出现红色光晕，坐直了就自动消失。如果你离开座位，屏幕会变模糊（这个功能默认是关的，可以在设置里打开）。
 
-```
-%APPDATA%\Verve\settings.json
-```
+系统托盘右键菜单里有几个选项：
 
-### 默认配置
-
-```json
-{
-  "IsEnabled": true,
-  "IsCalibrated": false,
-  "PreferredSource": "Camera",
-  "ActiveProfile": {
-    "Name": "Default",
-    "Intensity": 0.8,
-    "DeadZone": 0.15,
-    "WarningOnsetDelay": 3.0
-  }
-}
-```
-
-### 参数说明
-
-| 参数                    | 说明        | 范围         | 默认值  |
-| --------------------- | --------- | ---------- | ---- |
-| **Intensity**         | 警告红屏强度    | 0.1 - 1.0  | 0.8  |
-| **DeadZone**          | 检测死区（宽容度） | 0.05 - 0.5 | 0.15 |
-| **WarningOnsetDelay** | 警告延迟（秒）   | 0 - 10     | 3.0  |
+- **Enable / Disable** — 开关监测
+- **Recalibrate** — 重新校准
+- **Settings** — 调灵敏度、警告颜色那些
+- **Analytics** — 看看你今天驼背了多少次（目前是展示数据，还没接入真实统计）
 
 ### 快捷键
 
-| 快捷键                | 功能        |
-| ------------------ | --------- |
-| `Ctrl + Shift + D` | 切换启用/禁用状态 |
+| 快捷键 | 作用 |
+|--------|------|
+| Ctrl + Shift + D | 开启/关闭监测 |
 
-## 🔒 隐私说明
+快捷键可以在设置里自己改。
 
-Verve 非常重视用户隐私：
+## 项目结构
 
-- ✅ **本地处理**：所有姿势分析在本地完成，无需联网
-- ✅ **实时处理**：摄像头帧实时分析后立即丢弃，不会保存
-- ✅ **无数据上传**：不会向任何服务器发送摄像头数据或个人信息
-- ✅ **无广告追踪**：不包含任何广告或追踪代码
+代码大概分三层：
 
-## 🤝 贡献指南
+```
+Verve/
+├── App.xaml / App.xaml.cs          # 程序入口，启动时初始化日志和主窗口
+├── MainWindow.xaml / .cs           # 主窗口，但它是隐藏的，主要负责协调各个模块
+│
+├── Core/
+│   └── Models.cs                   # 各种数据结构和枚举定义
+│
+├── Services/                       # 干活的部分
+│   ├── CameraPostureDetector.cs    # 开摄像头、抓帧、人脸检测、算头部位置
+│   ├── PostureEngine.cs            # 判断当前姿势好不好、算警告强度、防闪烁
+│   ├── SettingsManager.cs          # 读写配置（存在 %APPDATA%\Dorso\settings.json）
+│   ├── HotkeyManager.cs            # 注册全局快捷键用的（Win32 API）
+│   ├── ScreenLockObserver.cs       # 检测屏幕锁没锁，锁了就不提醒了
+│   └── DisplayMonitor.cs           # 监测显示器有没有变化（比如插拔外接屏）
+│
+├── UI/                             # 界面相关
+│   ├── MenuBarManager.cs           # 系统托盘图标和右键菜单
+│   ├── BlurOverlayManager.cs       # 离开座位时把屏幕变模糊
+│   ├── WarningOverlayManager.cs    # 弯腰时显示红色警告光晕
+│   ├── OnboardingWindow.xaml/.cs   # 首次使用的欢迎引导
+│   ├── CalibrationWindow.xaml/.cs  # 三步校准向导
+│   ├── SettingsWindow.xaml/.cs     # 设置窗口
+│   └── AnalyticsWindow.xaml/.cs    # 数据分析（目前是展示数据）
+│
+├── Assets/
+│   └── haarcascade_frontalface_alt2.xml  # OpenCV 用来识别人脸的模型
+│
+├── run.bat                         # 双击就能跑的启动脚本
+├── .gitignore
+└── README.md
+```
 
-欢迎贡献代码！请遵循以下步骤：
+### 各模块具体干什么
 
-1. Fork 本仓库
-2. 创建功能分支：`git checkout -b feature/your-feature`
-3. 提交更改：`git commit -m "feat: add your feature"`
-4. 推送到远程：`git push origin feature/your-feature`
-5. 创建 Pull Request
+**CameraPostureDetector** — 开摄像头、逐帧抓图，用 OpenCV 的 Haar Cascade 检测人脸位置，算出头部在画面里的相对高度。这个高度值就是判断姿势的基础。
 
-### 代码规范
+**PostureEngine** — 收到 CameraPostureDetector 传过来的头部位置数据，拿它跟校准数据对比，判断是不是在弯腰。弯腰的程度决定了红色光晕的深浅。另外有个防闪烁机制，不会因为姿势在边界上晃来晃去就一闪一闪的。
 
-- 使用 C# 12 特性
-- 遵循 .NET 编码规范
-- 使用 `var` 而非显式类型（除必要情况）
-- 使用 `null!` 而非 `null` 注释
-- 保持代码简洁，避免冗余注释
+**WarningOverlayManager** — 创建一个全屏半透明窗口，用红色渐变光晕提醒你。这个窗口是"点击穿透"的，不会影响你正常操作电脑。
 
-## 📄 许可证
+**BlurOverlayManager** — 跟 WarningOverlayManager 类似，但用的是系统毛玻璃效果，在你离开座位时把屏幕变模糊。
 
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
+**SettingsManager** — 配置存在 `%APPDATA%\Dorso\settings.json`，JSON 格式，改了重启才生效。
 
-本项目是基于 macOS 版 Dorso 项目的衍生作品。
+**CalibrationWindow** — 校准分三步，每步自动采集 3 个样本取平均值，算出你"好姿势"和"坏姿势"的头部位置差异，后面就靠这个来检测。
 
-## 📞 支持
+## 系统要求
 
-如有问题或建议，请通过以下方式联系：
+- Windows 10 (build 19041+) 或 Windows 11
+- 一个能用的摄像头（笔记本自带的或者外接的都行）
+- .NET 8.0 运行时（如果没装，`run.bat` 会自动尝试编译，但需要 SDK）
 
-- **GitHub Issues**：<https://github.com/redjoker2025/Verve/issues>
-- **项目地址**：<https://github.com/redjoker2025/Verve>
+## 配置
 
-***
+设置文件在 `%APPDATA%\Dorso\settings.json`，也可以直接在软件的设置界面里改。
 
-**保持活力，保持姿态** 💪
+几个关键参数：
+
+- **Intensity** — 红色警告的强弱，范围 0.1~1.0，默认 0.8
+- **DeadZone** — 检测宽容度，值越大越不容易误报，范围 0.05~0.5，默认 0.15
+- **Warning Color** — 警告光晕的颜色，默认红色，可以改成橙色或蓝色
+
+## 隐私
+
+- 摄像头画面只在本地处理，不会保存、不会上传
+- 每一帧分析完就丢了
+- 不需要联网
+- 配置文件和日志都存在本地
+
+## 许可证
+
+MIT 许可证，爱怎么用怎么用。
+
+这个项目是从 macOS 的 [Dorso](https://github.com/tjohnell/dorso) 移植过来的，感谢原作者的思路。
